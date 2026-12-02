@@ -3,6 +3,7 @@ package com.example.quickhabit.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.quickhabit.domain.repository.AuthRepository
+import com.example.quickhabit.push.PushTokenSaver
 import com.google.firebase.FirebaseException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,10 @@ data class LoginUiState(
     val success: Boolean = false
 )
 
-class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
+class LoginViewModel(
+    private val authRepository: AuthRepository,
+    private val pushTokenSaver: PushTokenSaver
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
@@ -32,6 +36,8 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
         viewModelScope.launch {
             try {
                 action()
+                // Вошли: сохраняем FCM-токен в users/{uid} (ошибки внутри не роняют вход)
+                pushTokenSaver.saveCurrentToken()
                 _uiState.update { it.copy(isLoading = false, success = true) }
             } catch (e: FirebaseException) {
                 _uiState.update { it.copy(isLoading = false, error = e.toUserMessage()) }

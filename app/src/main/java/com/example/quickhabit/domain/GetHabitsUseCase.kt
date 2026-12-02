@@ -1,8 +1,9 @@
 package com.example.quickhabit.domain
+
 import com.example.quickhabit.domain.model.Habit
 import com.example.quickhabit.domain.repository.HabitRepository
-class GetHabitsUseCase(private val repository: HabitRepository)  {
-    suspend operator fun invoke(): List<Habit> {
-            return repository.getHabits()
-    }
+import kotlinx.coroutines.flow.Flow
+
+class GetHabitsUseCase(private val repository: HabitRepository) {
+    operator fun invoke(): Flow<List<Habit>> = repository.observeHabits()
 }

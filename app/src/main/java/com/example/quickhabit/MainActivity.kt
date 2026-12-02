@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
@@ -59,6 +60,15 @@ import com.example.quickhabit.ui.timer.HabitTimerSection
 import com.example.quickhabit.domain.repository.AuthRepository
 import com.example.quickhabit.ui.auth.LoginRoute
 import org.koin.compose.koinInject
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.example.quickhabit.analytics.AnalyticsTracker
+import com.example.quickhabit.push.PushTokenSaver
 
 class MainActivity : ComponentActivity() {
     private val tag = "MainActivity"
@@ -112,16 +122,31 @@ fun QuickHabitApp(darkTheme: Boolean, onDarkThemeChange: (Boolean) -> Unit) {
     val startDestination = remember { if (authRepository.currentUserId != null) "home" else "login" }
     val homeViewModel: HomeViewModel = koinViewModel()
     val timerViewModel: TimerViewModel = koinViewModel()
+    val analytics: AnalyticsTracker = koinInject()
+    val pushTokenSaver: PushTokenSaver = koinInject()
 
-    NavHost(navController = navController, startDestination = "home") {
+    LaunchedEffect(Unit) {
+        if (authRepository.currentUserId != null) pushTokenSaver.saveCurrentToken()
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
         composable("login") {
+            val context = LocalContext.current
+            val goHome = { navController.navigate("home") { popUpTo("login") { inclusive = true } } }
+            val permissionLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { goHome() }
+            LaunchedEffect(Unit) { analytics.screenView("login") }
             LoginRoute(onLoggedIn = {
-                // Идём на главный и убираем экран входа из стека, чтобы кнопка Назад не вернула на него
-                navController.navigate("home") { popUpTo("login") { inclusive = true } }
+                val needAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                        PackageManager.PERMISSION_GRANTED
+                if (needAsk) permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) else goHome()
             })
         }
 
         composable ("home"){
+            LaunchedEffect(Unit) { analytics.screenView("home") }
             HomeRoute(
                 viewModel = homeViewModel,
                 onHabitClick = { id -> navController.navigate("detail/$id") },
@@ -130,15 +155,20 @@ fun QuickHabitApp(darkTheme: Boolean, onDarkThemeChange: (Boolean) -> Unit) {
         }
         composable(
             route = "detail/{habitId}",
-            arguments = listOf(navArgument("habitId") { type = NavType.IntType })
+            arguments = listOf(navArgument("habitId") { type = NavType.StringType })
         ) { backStackEntry ->
-            val habitId = backStackEntry.arguments?.getInt("habitId")
+            val habitId = backStackEntry.arguments?.getString("habitId")
+            LaunchedEffect(Unit) { analytics.screenView("habit_detail") }
             val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
             val habit = uiState.allHabits.find { it.id == habitId }
             if (habit != null) {
                 HabitDetailScreen(
                     habit = habit,
                     onToggleDone = { homeViewModel.onToggleHabit(habit.id, it) },
+                    onDelete = {
+                        homeViewModel.onDeleteHabit(habit.id)
+                        navController.popBackStack()
+                    },
                     onBackClick = { navController.popBackStack() },
                     timerViewModel = timerViewModel
                 )
@@ -153,6 +183,7 @@ fun QuickHabitApp(darkTheme: Boolean, onDarkThemeChange: (Boolean) -> Unit) {
             }
         }
         composable("settings") {
+            LaunchedEffect(Unit) { analytics.screenView("settings") }
             SettingsScreen(
                 darkTheme = darkTheme,
                 onDarkThemeChange = onDarkThemeChange,
@@ -171,7 +202,7 @@ fun QuickHabitApp(darkTheme: Boolean, onDarkThemeChange: (Boolean) -> Unit) {
 @Composable
 fun HomeRoute(
     viewModel: HomeViewModel,
-    onHabitClick: (Int) -> Unit,
+    onHabitClick: (String) -> Unit,
     onSettingsClick: () -> Unit
 ){
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -182,7 +213,8 @@ fun HomeRoute(
         onToggle = viewModel::onToggleHabit,
         onHabitClick = onHabitClick,
         onSettingsClick = onSettingsClick,
-        onRetry = viewModel::onRetry
+        onRetry = viewModel::onRetry,
+        onAddHabit = viewModel::onAddHabit
     )
 }
 
@@ -192,11 +224,13 @@ fun HomeRoute(
 fun HomeScreen(
     uiState: HomeUiState,
     onFilterSelected: (String) -> Unit,
-    onToggle: (Int, Boolean) -> Unit,
-    onHabitClick: (Int) -> Unit,
+    onToggle: (String, Boolean) -> Unit,
+    onHabitClick: (String) -> Unit,
     onSettingsClick: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onAddHabit: (String) -> Unit
 ) {
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
 
 
     Scaffold(
@@ -223,9 +257,23 @@ fun HomeScreen(
                     }
                 }
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { showAddDialog = true }) {
+                Icon(Icons.Default.Add, contentDescription = "Add habit")
+            }
         }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)){
+            if (showAddDialog) {
+                AddHabitDialog(
+                    onDismiss = { showAddDialog = false },
+                    onConfirm = { name ->
+                        onAddHabit(name)
+                        showAddDialog = false
+                    }
+                )
+            }
             when {
                 uiState.isLoading -> LoadingState(modifier = Modifier.fillMaxSize())
                 uiState.error != null -> ErrorState(
@@ -242,7 +290,15 @@ fun HomeScreen(
                         onSelect = onFilterSelected
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    if(uiState.habits.isEmpty()) {
+                    if (uiState.totalCount == 0) {
+                        EmptyState(
+                            title = "No habits yet",
+                            subtitle = "Add your first habit",
+                            buttonText = "Add habit",
+                            onButtonClick = { showAddDialog = true },
+                            modifier = Modifier.weight(1f)
+                        )
+                    } else if (uiState.habits.isEmpty()) {
                         EmptyState(
                             title = "No habits here",
                             subtitle = "Try another filter",
@@ -277,6 +333,7 @@ fun HomeScreen(
 fun HabitDetailScreen(
     habit: Habit,
     onToggleDone: (Boolean) -> Unit,
+    onDelete: () -> Unit,
     onBackClick: () -> Unit,
     timerViewModel: TimerViewModel
 ) {
@@ -346,6 +403,13 @@ fun HabitDetailScreen(
                     style = MaterialTheme.typography.titleMedium
                 )
             }
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = onDelete,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Delete habit")
+            }
 
         }
     }
@@ -408,6 +472,32 @@ fun SettingsScreen(
 
 }
 
+
+@Composable
+fun AddHabitDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("New habit") },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Name") },
+                singleLine = true
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(name) }, enabled = name.isNotBlank()) { Text("Add") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
 
 // ---- Components ----
 
@@ -764,7 +854,8 @@ private fun HomePreviewHost(uiState: HomeUiState) {
             onToggle = { _, _ -> },
             onHabitClick = {},
             onSettingsClick = {},
-            onRetry = {}
+            onRetry = {},
+            onAddHabit = {}
         )
     }
 }

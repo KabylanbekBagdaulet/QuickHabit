@@ -23,10 +23,39 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
-    fun showTimerFinished(habitName: String): Boolean {
-        val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+    private val pushChannelId = "habit_push"
+
+    init {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val pushChannel = NotificationChannel(pushChannelId, "Reminders", NotificationManager.IMPORTANCE_DEFAULT)
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(pushChannel)
+        }
+    }
+
+    private fun hasPermission(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
+
+    fun showPush(title: String, body: String): Boolean {
+        // Без разрешения ничего не показываем
+        if (!hasPermission()) return false
+        val notification = NotificationCompat.Builder(context, pushChannelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setAutoCancel(true)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(2, notification)
+        } catch (e: SecurityException) {
+            return false
+        }
+        return true
+    }
+
+    fun showTimerFinished(habitName: String): Boolean {
+        val granted = hasPermission()
         if (!granted) return false
 
         val notification = NotificationCompat.Builder(context, channelId)
@@ -35,7 +64,11 @@ class NotificationHelper(private val context: Context) {
             .setContentText("$habitName: time to check it off!")
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(context).notify(1, notification)
+        try {
+            NotificationManagerCompat.from(context).notify(1, notification)
+        } catch (e: SecurityException) {
+            return false
+        }
         return true
     }
 }
