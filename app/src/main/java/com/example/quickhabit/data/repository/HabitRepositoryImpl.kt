@@ -1,5 +1,7 @@
 package com.example.quickhabit.data.repository
 
+import com.example.quickhabit.data.firestore.HabitDocument
+import com.example.quickhabit.data.mapper.toDomain
 import com.example.quickhabit.domain.model.Habit
 import com.example.quickhabit.domain.repository.HabitRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -16,8 +18,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
-// R4
-// D
 class HabitRepositoryImpl(
     private val db: FirebaseFirestore,
     private val auth: FirebaseAuth
@@ -43,16 +43,21 @@ class HabitRepositoryImpl(
             habitsOf(uid)
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .snapshots()
-                .map { it.toObjects(Habit::class.java) }
+                // Документ Firestore -> HabitDocument -> чистый Habit (маппер)
+                .map { snapshot -> snapshot.toObjects(HabitDocument::class.java).map { it.toDomain() } }
         }
     }
 
     override suspend fun add(name: String) {
-        habitsOf(requireUid()).add(Habit(name = name, description = "My own habit")).await()
+        habitsOf(requireUid()).add(HabitDocument(name = name, description = "My own habit")).await()
     }
 
     override suspend fun setDone(id: String, done: Boolean) {
         habitsOf(requireUid()).document(id).update("doneToday", done).await()
+    }
+
+    override suspend fun rename(id: String, name: String) {
+        habitsOf(requireUid()).document(id).update("name", name).await()
     }
 
     override suspend fun delete(id: String) {
