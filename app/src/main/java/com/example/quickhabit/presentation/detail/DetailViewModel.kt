@@ -1,8 +1,10 @@
 package com.example.quickhabit.presentation.detail
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.quickhabit.R
 import com.example.quickhabit.domain.DeleteHabitUseCase
 import com.example.quickhabit.domain.GetHabitUseCase
 import com.example.quickhabit.domain.RenameHabitUseCase
@@ -23,7 +25,7 @@ import kotlinx.coroutines.launch
 data class DetailUiState(
     val isLoading: Boolean = true,
     val habit: Habit? = null,
-    val error: String? = null,
+    @StringRes val error: Int? = null,
     // true: привычку удалили, экран нужно закрыть
     val isClosed: Boolean = false
 )
@@ -50,7 +52,7 @@ class DetailViewModel(
                 .onStart { emit(DetailUiState(isLoading = true)) }
                 .catch { e ->
                     Log.e("DetailViewModel", "habit flow failed", e)
-                    emit(DetailUiState(isLoading = false, error = "Could not load the habit. Try again."))
+                    emit(DetailUiState(isLoading = false, error = R.string.error_load_habit))
                 }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())

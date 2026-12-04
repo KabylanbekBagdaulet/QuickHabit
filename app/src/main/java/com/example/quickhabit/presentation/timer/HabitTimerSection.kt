@@ -19,9 +19,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.quickhabit.R
 
 private const val TIMER_SECONDS = 10
 
@@ -39,7 +41,7 @@ fun HabitTimerSection(habitName: String, viewModel: TimerViewModel) {
     }
 
     Column(modifier = Modifier.padding(vertical = 16.dp)) {
-        Text("Focus timer", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.focus_timer), style = MaterialTheme.typography.titleMedium)
 
         when (val s = state) {
             is TimerUiState.Idle -> Button(modifier = Modifier.fillMaxWidth(), onClick = {
@@ -52,22 +54,22 @@ fun HabitTimerSection(habitName: String, viewModel: TimerViewModel) {
                     notificationsDenied = false
                     viewModel.start(habitName, TIMER_SECONDS)
                 }
-            }) { Text("Start $TIMER_SECONDS s") }
+            }) { Text(stringResource(R.string.timer_start, TIMER_SECONDS)) }
 
             is TimerUiState.Running -> {
-                Text("${s.secondsLeft} s left")
-                OutlinedButton(onClick = viewModel::cancel) { Text("Cancel") }
+                Text(stringResource(R.string.timer_left, s.secondsLeft))
+                OutlinedButton(onClick = viewModel::cancel) { Text(stringResource(R.string.cancel)) }
             }
 
             is TimerUiState.Finished -> {
-                Text("Time is up!")
-                Button(onClick = viewModel::cancel) { Text("OK") }
+                Text(stringResource(R.string.time_is_up))
+                Button(onClick = viewModel::cancel) { Text(stringResource(R.string.ok)) }
             }
         }
 
         if (notificationsDenied) {
             Text(
-                "Notifications are off. You will see the timer only on screen.",
+                stringResource(R.string.notifications_off),
                 color = MaterialTheme.colorScheme.error
             )
         }

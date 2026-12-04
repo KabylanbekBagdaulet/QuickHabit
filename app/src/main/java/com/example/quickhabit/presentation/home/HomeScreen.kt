@@ -29,11 +29,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.quickhabit.R
 import com.example.quickhabit.presentation.components.EmptyState
 import com.example.quickhabit.presentation.components.ErrorState
 import com.example.quickhabit.presentation.components.FilterChipRow
@@ -84,7 +86,7 @@ fun HomeScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "QuickHabit",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.Black,
                             letterSpacing = (-0.5).sp
@@ -98,25 +100,25 @@ fun HomeScreen(
                 ),
                 actions = {
                     IconButton(onClick = onQuotesClick) {
-                        Icon(Icons.Default.Star, contentDescription = "Motivation quotes")
+                        Icon(Icons.Default.Star, contentDescription = stringResource(R.string.cd_quotes))
                     }
                     IconButton(onClick = onSettingsClick) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(Icons.Default.Add, contentDescription = "Add habit")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_habit))
             }
         }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             if (showAddDialog) {
                 HabitNameDialog(
-                    title = "New habit",
-                    confirmText = "Add",
+                    title = stringResource(R.string.new_habit),
+                    confirmText = stringResource(R.string.add),
                     onDismiss = { showAddDialog = false },
                     onConfirm = { name ->
                         onAddHabit(name)
@@ -127,7 +129,7 @@ fun HomeScreen(
             when {
                 uiState.isLoading -> LoadingState(modifier = Modifier.fillMaxSize())
                 uiState.error != null -> ErrorState(
-                    message = uiState.error,
+                    message = stringResource(uiState.error),
                     onRetry = onRetry,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -143,16 +145,16 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     when {
                         uiState.totalCount == 0 -> EmptyState(
-                            title = "No habits yet",
-                            subtitle = "Add your first habit",
-                            buttonText = "Add habit",
+                            title = stringResource(R.string.no_habits_title),
+                            subtitle = stringResource(R.string.no_habits_subtitle),
+                            buttonText = stringResource(R.string.add_habit),
                             onButtonClick = { showAddDialog = true },
                             modifier = Modifier.weight(1f)
                         )
                         uiState.habits.isEmpty() -> EmptyState(
-                            title = "No habits here",
-                            subtitle = "Try another filter",
-                            buttonText = "Show all",
+                            title = stringResource(R.string.no_filtered_title),
+                            subtitle = stringResource(R.string.no_filtered_subtitle),
+                            buttonText = stringResource(R.string.show_all),
                             onButtonClick = { onFilterSelected("All") },
                             modifier = Modifier.weight(1f)
                         )
@@ -214,4 +216,4 @@ fun HomeLoadingPreview() = HomePreviewHost(HomeUiState(isLoading = true))
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun HomeErrorPreview() = HomePreviewHost(HomeUiState(error = "Could not load habits"))
+fun HomeErrorPreview() = HomePreviewHost(HomeUiState(error = R.string.error_load_habits))

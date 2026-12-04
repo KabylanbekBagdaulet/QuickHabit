@@ -1,3 +1,92 @@
 <resources>
     <string name="app_name">QuickHabit</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="add">Add</string>
+    <string name="delete">Delete</string>
+    <string name="ok">OK</string>
+    <string name="retry">Retry</string>
+    <string name="error_title">Something went wrong</string>
+
+    <!-- Login -->
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="create_account">Create account</string>
+    <string name="error_weak_password">Use at least 6 characters.</string>
+    <string name="error_wrong_credentials">Wrong email or password.</string>
+    <string name="error_email_taken">This email already has an account.</string>
+    <string name="error_no_connection_short">No connection. Try again.</string>
+    <string name="error_generic">Something went wrong. Try again.</string>
+
+    <!-- Home -->
+    <string name="cd_quotes">Motivation quotes</string>
+    <string name="add_habit">Add habit</string>
+    <string name="new_habit">New habit</string>
+    <string name="no_habits_title">No habits yet</string>
+    <string name="no_habits_subtitle">Add your first habit</string>
+    <string name="no_filtered_title">No habits here</string>
+    <string name="no_filtered_subtitle">Try another filter</string>
+    <string name="show_all">Show all</string>
+    <string name="filter_all">All</string>
+    <string name="filter_done">Done</string>
+    <string name="filter_not_done">Not done</string>
+    <string name="filter_with_count">%1$s (%2$d)</string>
+    <string name="error_no_connection">No connection. Check your internet and try again.</string>
+    <string name="error_no_access">You do not have access to these habits.</string>
+    <string name="error_load_habits">Could not load habits. Try again.</string>
+    <plurals name="streak_days">
+        <item quantity="one">🔥 %d day</item>
+        <item quantity="other">🔥 %d days</item>
+    </plurals>
+
+    <!-- Habit dialog -->
+    <string name="name">Name</string>
+    <string name="name_empty_error">Name can\'t be empty</string>
+
+    <!-- Detail -->
+    <string name="rename_habit">Rename habit</string>
+    <string name="habit_not_found">Habit not found</string>
+    <string name="habit_removed">It may have been removed</string>
+    <string name="reminder">Reminder</string>
+    <string name="about">About</string>
+    <string name="done_for_today">Done for today</string>
+    <string name="mark_as_done">Mark as done</string>
+    <string name="delete_habit">Delete habit</string>
+    <string name="delete_habit_question">Delete habit?</string>
+    <string name="cannot_undo">This can\'t be undone.</string>
+    <string name="error_load_habit">Could not load the habit. Try again.</string>
+
+    <!-- Timer -->
+    <string name="focus_timer">Focus timer</string>
+    <string name="timer_start">Start %d s</string>
+    <string name="timer_left">%d s left</string>
+    <string name="time_is_up">Time is up!</string>
+    <string name="notifications_off">Notifications are off. You will see the timer only on screen.</string>
+
+    <!-- Quotes -->
+    <string name="motivation">Motivation</string>
+    <string name="refresh_quotes">Refresh quotes</string>
+    <string name="no_quotes_title">No quotes yet</string>
+    <string name="no_quotes_subtitle">Load fresh quotes from the internet</string>
+    <string name="offline_quotes">Offline: showing saved quotes</string>
+    <string name="quote_text">“%1$s”</string>
+    <string name="quote_author">— %1$s</string>
+    <string name="error_read_quotes">Could not read saved quotes.</string>
+    <string name="error_server">Server error. Try again later.</string>
+    <string name="error_load_quotes">Could not load quotes. Try again.</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="dark_theme">Dark theme</string>
+    <string name="sign_out">Sign out</string>
+
+    <!-- Notifications -->
+    <string name="channel_timer">Habit timer</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="notif_time_up">Time is up</string>
+    <string name="notif_time_up_text">%1$s: time to check it off!</string>
 </resources>

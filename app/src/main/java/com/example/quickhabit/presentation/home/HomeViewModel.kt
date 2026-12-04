@@ -1,8 +1,10 @@
 package com.example.quickhabit.presentation.home
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.quickhabit.R
 import com.example.quickhabit.domain.AddHabitUseCase
 import com.example.quickhabit.domain.FilterHabitsUseCase
 import com.example.quickhabit.domain.GetHabitsUseCase
@@ -86,8 +88,9 @@ class HomeViewModel(
     }
 }
 
-private fun Throwable.toUserMessage(): String = when ((this as? FirebaseFirestoreException)?.code) {
-    FirebaseFirestoreException.Code.UNAVAILABLE -> "No connection. Check your internet and try again."
-    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "You do not have access to these habits."
-    else -> "Could not load habits. Try again."
+@StringRes
+private fun Throwable.toUserMessage(): Int = when ((this as? FirebaseFirestoreException)?.code) {
+    FirebaseFirestoreException.Code.UNAVAILABLE -> R.string.error_no_connection
+    FirebaseFirestoreException.Code.PERMISSION_DENIED -> R.string.error_no_access
+    else -> R.string.error_load_habits
 }

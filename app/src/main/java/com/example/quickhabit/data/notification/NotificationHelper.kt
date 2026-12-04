@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.example.quickhabit.R
 import com.example.quickhabit.domain.notification.Notifier
 
 class NotificationHelper(private val context: Context) : Notifier {
@@ -17,7 +18,7 @@ class NotificationHelper(private val context: Context) : Notifier {
 
     init {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(channelId, "Habit timer", NotificationManager.IMPORTANCE_DEFAULT)
+            val channel = NotificationChannel(channelId, context.getString(R.string.channel_timer), NotificationManager.IMPORTANCE_DEFAULT)
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
         }
@@ -27,7 +28,7 @@ class NotificationHelper(private val context: Context) : Notifier {
 
     init {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val pushChannel = NotificationChannel(pushChannelId, "Reminders", NotificationManager.IMPORTANCE_DEFAULT)
+            val pushChannel = NotificationChannel(pushChannelId, context.getString(R.string.channel_reminders), NotificationManager.IMPORTANCE_DEFAULT)
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(pushChannel)
         }
     }
@@ -60,8 +61,8 @@ class NotificationHelper(private val context: Context) : Notifier {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Time is up")
-            .setContentText("$habitName: time to check it off!")
+            .setContentTitle(context.getString(R.string.notif_time_up))
+            .setContentText(context.getString(R.string.notif_time_up_text, habitName))
             .setAutoCancel(true)
             .build()
         try {

@@ -33,10 +33,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.quickhabit.R
 import com.example.quickhabit.domain.model.Habit
 import com.example.quickhabit.presentation.components.EmptyState
 import com.example.quickhabit.presentation.components.ErrorState
@@ -96,13 +98,13 @@ fun HabitDetailScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     if (habit != null) {
                         IconButton(onClick = { showRenameDialog = true }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Rename habit")
+                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.rename_habit))
                         }
                     }
                 }
@@ -115,11 +117,11 @@ fun HabitDetailScreen(
 
         when {
             uiState.isLoading || uiState.isClosed -> LoadingState(modifier = contentModifier)
-            uiState.error != null -> ErrorState(message = uiState.error, onRetry = onRetry, modifier = contentModifier)
+            uiState.error != null -> ErrorState(message = stringResource(uiState.error), onRetry = onRetry, modifier = contentModifier)
             habit == null -> EmptyState(
-                title = "Habit not found",
-                subtitle = "It may have been removed",
-                buttonText = "Back",
+                title = stringResource(R.string.habit_not_found),
+                subtitle = stringResource(R.string.habit_removed),
+                buttonText = stringResource(R.string.back),
                 onButtonClick = onBack,
                 modifier = contentModifier
             )
@@ -140,9 +142,9 @@ fun HabitDetailScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 StreakPill(days = habit.streak)
                 Spacer(modifier = Modifier.height(24.dp))
-                InfoCard(icon = Icons.Default.Notifications, label = "Reminder", value = habit.reminderTime)
+                InfoCard(icon = Icons.Default.Notifications, label = stringResource(R.string.reminder), value = habit.reminderTime)
                 Spacer(modifier = Modifier.height(8.dp))
-                InfoCard(icon = Icons.Default.Info, label = "About", value = habit.description)
+                InfoCard(icon = Icons.Default.Info, label = stringResource(R.string.about), value = habit.description)
                 Spacer(modifier = Modifier.height(16.dp))
                 timerContent(habit)
                 Button(
@@ -152,7 +154,7 @@ fun HabitDetailScreen(
                         .heightIn(min = 56.dp)
                 ) {
                     Text(
-                        text = if (habit.doneToday) "Done for today" else "Mark as done",
+                        text = stringResource(if (habit.doneToday) R.string.done_for_today else R.string.mark_as_done),
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
@@ -163,7 +165,7 @@ fun HabitDetailScreen(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                 ) {
-                    Text("Delete habit")
+                    Text(stringResource(R.string.delete_habit))
                 }
             }
         }
@@ -171,8 +173,8 @@ fun HabitDetailScreen(
 
     if (showRenameDialog && habit != null) {
         HabitNameDialog(
-            title = "Rename habit",
-            confirmText = "Save",
+            title = stringResource(R.string.rename_habit),
+            confirmText = stringResource(R.string.save),
             initialName = habit.name,
             onDismiss = { showRenameDialog = false },
             onConfirm = { name ->
@@ -185,16 +187,16 @@ fun HabitDetailScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete habit?") },
-            text = { Text("This can't be undone.") },
+            title = { Text(stringResource(R.string.delete_habit_question)) },
+            text = { Text(stringResource(R.string.cannot_undo)) },
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteDialog = false
                     onDelete()
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }

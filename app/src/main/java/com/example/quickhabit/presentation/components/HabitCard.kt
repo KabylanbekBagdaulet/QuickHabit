@@ -25,11 +25,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.quickhabit.R
 import com.example.quickhabit.domain.model.Habit
 
 @Composable
@@ -104,7 +106,7 @@ fun StreakPill(days: Int, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.secondaryContainer
     ) {
         Text(
-            text = "🔥 $days days",
+            text = pluralStringResource(R.plurals.streak_days, days, days),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)

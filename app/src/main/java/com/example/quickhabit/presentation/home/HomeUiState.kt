@@ -1,5 +1,6 @@
 package com.example.quickhabit.presentation.home
 
+import androidx.annotation.StringRes
 import com.example.quickhabit.domain.model.Habit
 
 val habitFilters = listOf("All", "Done", "Not done")
@@ -10,5 +11,5 @@ data class HomeUiState(
     val doneCount: Int = 0,
     val totalCount: Int = 0,
     val isLoading: Boolean = false,
-    val error: String? = null
+    @StringRes val error: Int? = null
 )

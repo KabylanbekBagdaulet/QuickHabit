@@ -23,8 +23,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.quickhabit.R
 
 @Composable
 fun FilterChipRow(
@@ -84,7 +86,7 @@ fun FilterChipRow(
                         )
                     }
                     Text(
-                        text = "$filter ($count)",
+                        text = stringResource(R.string.filter_with_count, filterLabel(filter), count),
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         ),
@@ -94,4 +96,12 @@ fun FilterChipRow(
             }
         }
     }
+}
+
+// Ключ фильтра ("All", "Done", "Not done") -> текст из strings.xml
+@Composable
+private fun filterLabel(filter: String): String = when (filter) {
+    "Done" -> stringResource(R.string.filter_done)
+    "Not done" -> stringResource(R.string.filter_not_done)
+    else -> stringResource(R.string.filter_all)
 }

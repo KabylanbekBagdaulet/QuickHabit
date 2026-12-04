@@ -28,10 +28,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.quickhabit.R
 import com.example.quickhabit.domain.model.Quote
 import com.example.quickhabit.presentation.components.EmptyState
 import com.example.quickhabit.presentation.components.ErrorState
@@ -51,15 +53,15 @@ fun QuotesScreen(uiState: QuotesUiState, onRefresh: () -> Unit, onBack: () -> Un
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Motivation") },
+                title = { Text(stringResource(R.string.motivation)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     IconButton(onClick = onRefresh) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh quotes")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.refresh_quotes))
                     }
                 }
             )
@@ -71,11 +73,11 @@ fun QuotesScreen(uiState: QuotesUiState, onRefresh: () -> Unit, onBack: () -> Un
 
         when {
             uiState.isLoading -> LoadingState(modifier = contentModifier)
-            uiState.error != null -> ErrorState(message = uiState.error, onRetry = onRefresh, modifier = contentModifier)
+            uiState.error != null -> ErrorState(message = stringResource(uiState.error), onRetry = onRefresh, modifier = contentModifier)
             uiState.quotes.isEmpty() -> EmptyState(
-                title = "No quotes yet",
-                subtitle = "Load fresh quotes from the internet",
-                buttonText = "Retry",
+                title = stringResource(R.string.no_quotes_title),
+                subtitle = stringResource(R.string.no_quotes_subtitle),
+                buttonText = stringResource(R.string.retry),
                 onButtonClick = onRefresh,
                 modifier = contentModifier
             )
@@ -83,7 +85,7 @@ fun QuotesScreen(uiState: QuotesUiState, onRefresh: () -> Unit, onBack: () -> Un
                 if (uiState.isRefreshing) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 AnimatedVisibility(visible = uiState.isOffline) {
                     Text(
-                        text = "Offline: showing saved quotes",
+                        text = stringResource(R.string.offline_quotes),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -109,10 +111,10 @@ fun QuoteCard(quote: Quote, modifier: Modifier = Modifier) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = "“${quote.text}”", style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic)
+            Text(text = stringResource(R.string.quote_text, quote.text), style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "— ${quote.author}",
+                text = stringResource(R.string.quote_author, quote.author),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

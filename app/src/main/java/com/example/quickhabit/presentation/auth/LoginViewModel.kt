@@ -1,5 +1,6 @@
 package com.example.quickhabit.presentation.auth
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.quickhabit.domain.analytics.AnalyticsTracker
@@ -14,7 +15,7 @@ import kotlinx.coroutines.launch
 
 data class LoginUiState(
     val isLoading: Boolean = false,
-    val error: String? = null,
+    @StringRes val error: Int? = null,
     val success: Boolean = false
 )
 
