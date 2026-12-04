@@ -28,7 +28,7 @@
 
         <!-- Сервис push-уведомлений: Firebase будит его, когда приходит сообщение или новый токен -->
         <service
-            android:name=".push.PushService"
+            android:name=".data.push.PushService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
