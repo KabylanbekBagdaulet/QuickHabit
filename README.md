@@ -197,8 +197,7 @@ A ready debug APK is attached to [GitHub Releases](https://github.com/Kabylanbek
 
 ## Demo video
 
-TODO: add a link to the 2-minute demo video.
-
+watch [https://vt.tiktok.com/ZSsT8grU1/]
 ## AI usage
 
 See [AI_USAGE.md](AI_USAGE.md).
